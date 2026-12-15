@@ -76,10 +76,10 @@ class AppraisalTaskController extends Controller
             //     $query->where('period', $period);
             // })
             ->whereHas('employee', function ($query) {
-                $query->where(function($q) {
-                    $q->whereRaw('json_valid(access_menu)')
-                      ->whereJsonContains('access_menu', ['createpa' => 1]);
-                });
+                // $query->where(function($q) {
+                //     $q->whereRaw('json_valid(access_menu)')
+                //       ->whereJsonContains('access_menu', ['createpa' => 1]);
+                // });
             })
             ->whereDoesntHave('appraisal', function ($query) {
                 $query->where('form_status', 'Draft');
@@ -153,8 +153,8 @@ public function getTeamData(Request $request)
 
         $datas = ApprovalLayerAppraisal::with([
             'employee' => function ($query) {
-                $query->whereRaw('json_valid(access_menu)')
-                      ->whereJsonContains('access_menu', ['createpa' => 1]);
+                // $query->whereRaw('json_valid(access_menu)')
+                //       ->whereJsonContains('access_menu', ['createpa' => 1]);
             },
             'approver',
             'contributors' => function ($query) use ($user, $period) {
@@ -171,10 +171,10 @@ public function getTeamData(Request $request)
             },
             'appraisal'
         ])
-        ->whereHas('employee', function ($query) {
-            $query->whereRaw('json_valid(access_menu)')
-                  ->whereJsonContains('access_menu', ['createpa' => 1]);
-        })
+        // ->whereHas('employee', function ($query) {
+        //     $query->whereRaw('json_valid(access_menu)')
+        //           ->whereJsonContains('access_menu', ['createpa' => 1]);
+        // })
         ->whereDoesntHave('appraisal', fn($q) => $q->where('form_status', 'Draft'))
         ->where('approver_id', $user)
         ->where('layer_type', 'manager')
