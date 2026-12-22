@@ -724,6 +724,7 @@ class LayerController extends Controller
                 'excelFile' => 'required|mimes:xlsx,xls,csv'
             ]);
         } catch (\Exception $e) {
+            Log::error($e);
             return redirect()->back()->with('error', $e->getMessage());
         }
 
@@ -750,9 +751,11 @@ class LayerController extends Controller
 
         } catch (ValidationException $e) {
             // Catch the validation exception and redirect back with a custom error message
+            Log::error($e);
             return redirect()->back()->with('error', $e->errors()['error'][0]);
         } catch (\Exception $e) {
             // Handle any other exceptions
+            Log::error($e);
             return redirect()->back()->with('error', 'An unexpected error occurred during the import process. Please try again.');
         }
 
