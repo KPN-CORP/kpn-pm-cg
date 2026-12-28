@@ -736,7 +736,28 @@ class LayerController extends Controller
             $import = new ApprovalLayerAppraisalImport($userId, $period);
 
             // Perform the import
-            Excel::import($import, $request->file('excelFile'));
+            $file = $request->file('excelFile');
+            $extension = strtolower($file->getClientOriginalExtension());
+            $readerType = match ($extension) {
+                'xlsx' => \Maatwebsite\Excel\Excel::XLSX,
+                'xls'  => \Maatwebsite\Excel\Excel::XLS,
+                'csv'  => \Maatwebsite\Excel\Excel::CSV,
+                default => throw new \Exception('Unsupported file format.')
+            };
+
+            Log::info('Appraisal Import File', [
+                'filename' => $file->getClientOriginalName(),
+                'extension' => $file->getClientOriginalExtension(),
+                'mime' => $file->getMimeType(),
+                'size' => $file->getSize(),
+            ]);
+
+            Excel::import(
+                $import,
+                $file,
+                null,
+                $readerType
+            );
 
             // Check for any invalid employees
             $invalidEmployees = $import->getInvalidEmployees();
@@ -752,10 +773,22 @@ class LayerController extends Controller
         } catch (ValidationException $e) {
             // Catch the validation exception and redirect back with a custom error message
             Log::error($e);
+            Log::error('Appraisal Import Failed (Validation)', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
             return redirect()->back()->with('error', $e->errors()['error'][0]);
         } catch (\Exception $e) {
             // Handle any other exceptions
             Log::error($e);
+            Log::error('Appraisal Import Failed', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
             return redirect()->back()->with('error', 'An unexpected error occurred during the import process. Please try again.');
         }
 
