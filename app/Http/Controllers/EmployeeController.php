@@ -27,7 +27,7 @@ class EmployeeController extends Controller
             'link' => $link,
             'employees' => $employees,
             'locations' => $locations,
-        ]);        
+        ]);
     }
     public function EmployeeInactive()
     {
@@ -70,23 +70,35 @@ class EmployeeController extends Controller
             // Simpan data ke database
             foreach ($employees as $employee) {
                 $existingEmployee = Employee::where('employee_id', $employee['employee_id'])->first();
-    
                 if ($existingEmployee) {
                     // Convert the `deleted_at` to date format
                     $deletedAtDate = $existingEmployee->deleted_at ? date('Y-m-d', strtotime($existingEmployee->deleted_at)) : null;
-                    
+
                     if ($deletedAtDate !== $employee['date_of_exit']) {
-                        
-                        DB::table('employees')
+                        // DB::table('employees')
+                        // ->where('employee_id', $employee['employee_id'])
+                        // ->update([
+                        //     'deleted_at' => $employee['date_of_exit'] . ' 00:00:00',
+                        //     'email' => $existingEmployee->email . '_terminate',
+                        // ]);
+                        // DB::table('users')
+                        // ->where('employee_id', $employee['employee_id'])
+                        // ->update([
+                        //     'email' => $existingEmployee->email . '_terminate',
+                        // ]);
+                        // $number_data++;
+                    }
+                }
+
+                $existingEmployeeAppraisal = EmployeeAppraisal::where('employee_id', $employee['employee_id'])->first();
+                if ($existingEmployeeAppraisal) {
+                    $deletedAtDate = $existingEmployeeAppraisal->deleted_at ? date('Y-m-d', strtotime($existingEmployeeAppraisal->deleted_at)) : null;
+                    if ($deletedAtDate !== $employee['date_of_exit']) {
+                        DB::table('employees_pa')
                         ->where('employee_id', $employee['employee_id'])
                         ->update([
                             'deleted_at' => $employee['date_of_exit'] . ' 00:00:00',
-                            'email' => $existingEmployee->email . '_terminate',
-                        ]);
-                        DB::table('users')
-                        ->where('employee_id', $employee['employee_id'])
-                        ->update([
-                            'email' => $existingEmployee->email . '_terminate',
+                            'email' => $existingEmployeeAppraisal->email . '_terminate',
                         ]);
                         $number_data++;
                     }
@@ -129,7 +141,7 @@ class EmployeeController extends Controller
                         // Update employees' access_menu to {"goals":1}
                         $this->updateEmployees($schedule, '1');
                     }
-                    
+
                     //if ($schedule->end_date == $today) {
                     if (Carbon::parse($schedule->end_date)->addDay()->format('Y-m-d') == $today) {
                         // Update employees' access_menu to {"goals":0}
@@ -176,36 +188,43 @@ class EmployeeController extends Controller
 
         if($schedule->event_type=='goals'){
             foreach ($employees as $employee) {
-
                 $accessMenuJson = json_decode($employee->access_menu, true);
-    
                 $accessMenuJson['goals'] = $accessMenu;
                 $accessMenuJson['doj'] = 1;
-    
-                DB::table('employees')
-                    ->where('id', $employee->id)
-                    ->update([
-                        'access_menu' => json_encode($accessMenuJson),
-                        'updated_at' => Carbon::now()  // Update the updated_at column
-                    ]);
+                $employee->access_menu = json_encode($accessMenuJson);
+                $employee->updated_at = Carbon::now();
+
+                Log::info('Scheduled access_menu employees table updated.');
+            }
+
+            foreach ($employeePA as $employee) {
+                $accessMenuJson = json_decode($employee->access_menu, true);
+                $accessMenuJson['goals'] = $accessMenu;
+                $accessMenuJson['doj'] = 1;
+                $employee->access_menu = json_encode($accessMenuJson);
+                $employee->updated_at = Carbon::now();
 
                 Log::info('Scheduled access_menu employees table updated.');
             }
         }else if($schedule->event_type=='schedulepa'){
-            foreach ($employeePA as $employee) {
-
+            foreach ($employees as $employee) {
                 $accessMenuJson = json_decode($employee->access_menu, true);
-    
                 $accessMenuJson['accesspa'] = 1;
                 $accessMenuJson['createpa'] = $accessMenu;
                 $accessMenuJson['review360'] = $schedule->review_360;
-    
-                DB::table('employees_pa')
-                    ->where('id', $employee->id)
-                    ->update([
-                        'access_menu' => json_encode($accessMenuJson),
-                        'updated_at' => Carbon::now()  // Update the updated_at column
-                    ]);
+                $employee->access_menu = json_encode($accessMenuJson);
+                $employee->updated_at = Carbon::now();
+
+                Log::info('Scheduled access_menu employees_pa table updated.');
+            }
+
+            foreach ($employeePA as $employee) {
+                $accessMenuJson = json_decode($employee->access_menu, true);
+                $accessMenuJson['accesspa'] = 1;
+                $accessMenuJson['createpa'] = $accessMenu;
+                $accessMenuJson['review360'] = $schedule->review_360;
+                $employee->access_menu = json_encode($accessMenuJson);
+                $employee->updated_at = Carbon::now();
 
                 Log::info('Scheduled access_menu employees_pa table updated.');
             }
@@ -215,7 +234,7 @@ class EmployeeController extends Controller
     function getEmployeeFromWA($id) {
         try {
             // Validate the input to ensure it's a valid phone number format
-            
+
             $id = preg_replace('/^(62|0)/', '', $id); // remove starting 62 or 0
 
             if (!preg_match('/^\+?[0-9]{10,15}$/', $id)) {
@@ -234,7 +253,7 @@ class EmployeeController extends Controller
                 return response()->json([
                     'status' => 'success',
                     'data' => $employees
-                ]);    
+                ]);
             }
 
         } catch (\Exception $e) {
@@ -242,6 +261,6 @@ class EmployeeController extends Controller
                 'status' => 'error',
                 'message' => 'An error occurred: '.$e->getMessage()
             ], 500);
-        }    
+        }
     }
 }
