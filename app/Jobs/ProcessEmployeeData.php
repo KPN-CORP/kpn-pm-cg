@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Http;
 use App\Models\User;
 use App\Models\Employee;
 use App\Models\ApprovalLayer;
+use App\Models\EmployeeAppraisal;
 use Illuminate\Support\Facades\Log;
 
 class ProcessEmployeeData implements ShouldQueue
@@ -37,7 +38,7 @@ class ProcessEmployeeData implements ShouldQueue
             'Content-Type' => 'application/json',
             'Authorization' => 'Basic ZGFyd2luYm94c3R1ZGlvOkRCc3R1ZGlvMTIzNDUh',
         ];
-        
+
         $totalSaved = 0;
 
         foreach ($this->startOffsets as $start) {
@@ -90,6 +91,58 @@ class ProcessEmployeeData implements ShouldQueue
                             'unit' => $employee['unit'],
                             'date_of_joining' => $employee['date_of_joining'],
                             'users_id' => $employee['user_unique_id']
+                        ]
+                    );
+
+                    EmployeeAppraisal::updateOrCreate(
+                        ['employee_id' => $employee['employee_id']],
+                        [
+                            'id' => $employee['user_unique_id'],
+                            'employee_id' => $employee['employee_id'],
+                            'fullname' => $employee['full_name'],
+                            'gender' => $employee['gender'],
+                            'email' => $employee['company_email_id'],
+                            'group_company' => $employee['group_company'],
+                            'designation' => $employee['designation'],
+                            'designation_code' => $employee['designation_code'],
+                            'designation_name' => $employee['designation_name'],
+                            'job_level' => $employee['job_level'],
+                            'company_name' => $employee['contribution_level'],
+                            'contribution_level_code' => $employee['contribution_level_code'],
+                            'work_area_code' => $employee['work_area_code'],
+                            'office_area' => $employee['office_area'],
+                            'manager_l1_id' => $employee['direct_manager_employee_id'],
+                            'manager_l2_id' => $employee['l2_manager_employee_id'],
+                            'employee_type' => $employee['employee_type'],
+                            'unit' => $employee['unit'],
+                            'date_of_joining' => $employee['date_of_joining'],
+                            'users_id' => $employee['user_unique_id'],
+                            'date_of_birth' => $employee['date_of_birth'],
+                            'place_of_birth' => $employee['place_of_birth'],
+                            'nationality' => $employee['nationality'],
+                            'religion' => $employee['religion'],
+                            'marital_status' => $employee['marital_status'],
+                            'citizenship_status' => $employee['citizenship_status'],
+                            'ethnic_group' => $employee['suku'],
+                            'homebase' => $employee['homebase'],
+                            'current_address' => $employee['current_address'],
+                            'current_city' => $employee['current_city'],
+                            'permanent_address' => $employee['permanent_address'],
+                            'permanent_city' => $employee['permanent_city'],
+                            'blood_group' => $employee['blood_group'],
+                            'tax_status' => $employee['status_ptkp'],
+                            'bpjs_tk' => $employee['badan_penyelenggara_jaminan_sosial_(bpjs)_tenaga_kerja_(bpjstk)'],
+                            'bpjs_ks' => $employee['badan_penyelenggara_jaminan_sosial_(bpjs)_kesehatan_(bpjskes)'],
+                            'ktp' => $employee['nomor_ktp'],
+                            'kk' => $employee['family_card_number_(nomor_kk)'],
+                            'npwp' => $employee['nomor_npwp'],
+                            'mother_name' => $employee['mother_name'],
+                            'bank_name' => $employee['nama_bank'],
+                            'bank_account_number' => $employee['bank_account'],
+                            'bank_account_name' => $employee['nama_pemilik_rekening'],
+                            'personal_email' => $employee['personal_email_id'],
+                            'personal_mobile_number' => $employee['personal_mobile_no'],
+                            'whatsapp_number' => "",
                         ]
                     );
 

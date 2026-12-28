@@ -6,7 +6,7 @@
 @section('content')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Begin Page Content -->
-    <div class="container-fluid"> 
+    <div class="container-fluid">
         @if (session('success'))
             <div class="alert alert-success mt-3">
                 {!! session('success') !!}
@@ -23,7 +23,7 @@
                     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#importModal" title="Import">Import Layer</button>
                 </div>
             </div>
-        </div>    
+        </div>
         <div class="row">
             <div class="col-md-auto">
               <div class="mb-3">
@@ -53,7 +53,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($datas as $index => $row)   
+                        @foreach ($datas as $index => $row)
                         <tr>
                             <td>{{ $index + 1 }}</td>
                             <td>{{ $row->fullname }} <span class="text-muted">{{ $row->employee_id }}</span></td>
